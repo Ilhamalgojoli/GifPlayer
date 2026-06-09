@@ -4,6 +4,7 @@ import babel from '@rolldown/plugin-babel'
 import tailwind from '@tailwindcss/vite'
 
 export default defineConfig({
+  base:'./',
   plugins: [
     react(),
     babel({ presets: [reactCompilerPreset()] }),

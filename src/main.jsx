@@ -1,23 +1,24 @@
 import { StrictMode } from 'react'
-import { createRoot } from 'react-dom/client'
+import ReactDOM from 'react-dom/client'
 import './index.css'
 import App from './App.jsx'
-import { WindowGif } from './component/windowGif.jsx'
+import { createHashRouter, RouterProvider } from 'react-router-dom'
+import { WindowGif } from './component/windowGif'
 
-function Root(){
-  const pathName = window.location.pathname;
 
-  console.log(pathName);
-
-  if(pathName === '/gif'){
-    return <WindowGif />
+const route = createHashRouter([
+  {
+    path: "/",
+    element: <App />
+  },
+  {
+    path: "/gif",
+    element: <WindowGif />
   }
+])
 
-  return <App />
-}
-
-createRoot(document.getElementById('root')).render(
+ReactDOM.createRoot(document.getElementById('root')).render(
   <StrictMode>
-    <Root />
-  </StrictMode>,
+    <RouterProvider router={route} /> 
+  </StrictMode>
 )

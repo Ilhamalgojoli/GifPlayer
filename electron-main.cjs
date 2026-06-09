@@ -4,13 +4,15 @@ const path = require('path');
 const { pathToFileURL } = require('url');
 // const { spawn } = require('child_process');
 
+const isDev = !app.isPackaged && process.env.NODE_ENV !== 'production'
+
 function createWindow() {
   const window = new BrowserWindow({
     width: 800,
     height: 600,
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
-      nodeIntegration: false,
+      nodeIntegration: true,
       contextIsolation: true,
       webSecurity: false,
     },
@@ -27,11 +29,10 @@ function createWindow() {
     }
   })
 
-  if (app.isPackaged) {
-    window.loadFile(path.join(__dirname, 'dist', 'index.html'))
-  } else {
+  if (isDev) {
     window.loadURL('http://localhost:5173')
-    window.webContents.openDevTools({ mode: 'detach' })
+  } else {
+    window.loadFile(path.join(__dirname, 'dist', 'index.html'))
   }
 }
 
@@ -106,7 +107,7 @@ ipcMain.handle('open-folder-dialog', async () => {
   return { files };
 });
 
-function gifWindow(encodeURL) {
+function createGifWindow(encodeURL) {
   const gifWindow = new BrowserWindow({
     width: 400,
     height: 400,
@@ -118,12 +119,12 @@ function gifWindow(encodeURL) {
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
       contextIsolation: true,
-      nodeIntegration: false,
+      nodeIntegration: true,
       webSecurity: false
     },
   });
 
-  window.webContents.on('before-input-event', (event, input) => {
+  gifWindow.webContents.on('before-input-event', (event, input) => {
     if (
       input.key === 'F12' ||
       (input.control && input.shift && input.key.toLowerCase() === 'i') ||
@@ -134,23 +135,19 @@ function gifWindow(encodeURL) {
     }
   })
 
-  if (app.isPackaged) {
-    gifWindow.loadFile(path.join(__dirname, 'dist', 'indexl.html'), {
-      query: {
-        route: 'gif',
-        src: encodeURL
-      },
-    })
+  if (isDev) {
+    gifWindow.loadURL(`http://localhost:5173/#/gif?src=${encodeURL}`);
   } else {
-    gifWindow.loadURL(`http://localhost:5173/gif?src=${encodeURL}`);
-    gifWindow.webContents.openDevTools({ mode: 'detach' })
+    gifWindow.loadFile(path.join(__dirname, 'dist', 'index.html'), {
+      hash: `/gif?src=${encodeURL}`,
+    });
   }
 }
 
 // Buat buka window gif nya, jan lupa event itu default params dari callback nya
 ipcMain.handle('open-gif', async (event, gifUrl) => {
   const encodeURL = encodeURIComponent(gifUrl);
-  gifWindow(encodeURL);
+  createGifWindow(encodeURL);
 });
 
 app.whenReady().then(createWindow);

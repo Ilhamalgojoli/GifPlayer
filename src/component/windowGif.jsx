@@ -1,13 +1,22 @@
-import { useRef, useEffect } from 'react'
+import { useSearchParams } from 'react-router-dom';
 import '../App.css'
 
-export const WindowGif = ({ src }) => {
-  const params = new URLSearchParams(window.location.search);
-  src = params.get('src');
+export const WindowGif = () => {
+  const [params] = useSearchParams();
+
+  const src = params.get('src');
   const decodeURL = decodeURIComponent(src || "");
 
   const isGif = /\.gif$/i.test(decodeURL);
   const isVideo = /\.mp4$/i.test(decodeURL) || /\.webm$/i.test(decodeURL);
+
+  if (!decodeURL) {
+    return (
+      <main className="h-screen w-screen bg-[#11111b] text-white flex items-center justify-center">
+        No file
+      </main>
+    )
+  }
 
   // const videoRef = useRef(null);
   // const canvasRef = useRef(null);
@@ -58,7 +67,7 @@ export const WindowGif = ({ src }) => {
     <main className="drag-area h-screen w-screen bg-transparent">
       {isGif && (
         <img
-          src={src}
+          src={decodeURL}
           // style={{
           //   width: "100%",
           //   height: "100%",
@@ -71,12 +80,12 @@ export const WindowGif = ({ src }) => {
         <>
           <video
             // ref={videoRef}
-            src={src}
+            src={decodeURL}
             loop
             muted
             autoPlay
             className="w-full object-contain"
-            // style={{ display: "none" }}
+          // style={{ display: "none" }}
           />
 
           {/* <canvas
